@@ -1,10 +1,13 @@
 'use client';
 
 import { Shield, FileText, AlertCircle, Scale } from 'lucide-react';
+import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer';
 
 export default function TermsOfService() {
   return (
     <div className="min-h-screen bg-gray-50">
+      <Navigation />
       {/* Header */}
       <div className="bg-gradient-to-r from-gray-800 to-gray-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -243,6 +246,7 @@ export default function TermsOfService() {
           </p>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

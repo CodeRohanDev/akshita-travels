@@ -288,7 +288,7 @@ export default function ServicesPage() {
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Why Choose TravelCo?</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Why Choose Akshita Travels?</h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
               We&apos;re committed to providing exceptional travel experiences with cutting-edge technology
             </p>
@@ -314,7 +314,7 @@ export default function ServicesPage() {
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">What Our Customers Say</h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Real experiences from real customers who trust TravelCo for their travel needs
+              Real experiences from real customers who trust Akshita Travels for their travel needs
             </p>
           </div>
 
@@ -347,7 +347,7 @@ export default function ServicesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Start Your Journey?</h2>
           <p className="text-xl mb-8 max-w-2xl mx-auto">
-            Join thousands of satisfied customers who trust TravelCo for their travel needs
+            Join thousands of satisfied customers who trust Akshita Travels for their travel needs
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button 

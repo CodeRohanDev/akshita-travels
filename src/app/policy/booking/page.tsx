@@ -1,10 +1,13 @@
 'use client';
 
 import { Calendar, Clock, CreditCard, Shield, AlertCircle, CheckCircle } from 'lucide-react';
+import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer';
 
 export default function BookingPolicy() {
   return (
     <div className="min-h-screen bg-gray-50">
+      <Navigation />
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -191,6 +194,7 @@ export default function BookingPolicy() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

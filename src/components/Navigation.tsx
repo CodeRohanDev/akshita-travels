@@ -47,11 +47,11 @@ export default function Navigation() {
           {/* Contact Info */}
           <div className="hidden lg:flex items-center space-x-4">
             <a
-              href="tel:+919015700304"
+              href="tel:+919899935435"
               className="flex items-center text-blue-600 hover:text-blue-800 font-medium transition-colors"
             >
               <Phone className="h-4 w-4 mr-1" />
-              +91 90157 00304
+              +91 98999 35435
             </a>
             <Link
               href="/enquiry"
@@ -92,12 +92,12 @@ export default function Navigation() {
             <div className="border-t border-gray-200 pt-4">
               <div className="px-3 py-2 space-y-2">
                 <a
-                  href="tel:+919015700304"
+                  href="tel:+919899935435"
                   className="flex items-center text-blue-600 hover:text-blue-800 font-medium"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   <Phone className="h-4 w-4 mr-2" />
-                  Call: +91 90157 00304
+                  Call: +91 98999 35435
                 </a>
                 <a
                   href="mailto:vinaychaudhary101282@gmail.com"

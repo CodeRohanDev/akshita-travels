@@ -117,8 +117,6 @@ export default function BookingEnquiryForm({ initialData, onSuccess }: BookingEn
               distance.distance,
               formData.vehicleType,
               undefined,
-              undefined,
-              true,
               formData.tripType === 'roundtrip'
             );
             setEstimatedFare(result.calculatedAmount);

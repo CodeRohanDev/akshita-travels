@@ -2,6 +2,8 @@
 
 import { Phone, Mail, MapPin, Clock, Send } from 'lucide-react';
 import { useState } from 'react';
+import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer';
 
 export default function ContactUs() {
   const [formData, setFormData] = useState({
@@ -32,6 +34,7 @@ export default function ContactUs() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Navigation />
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -59,11 +62,20 @@ export default function ContactUs() {
                   <Phone className="h-6 w-6 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">Phone</h3>
-                  <a href="tel:+919015700304" className="text-blue-600 hover:text-blue-800">
-                    +91 90157 00304
-                  </a>
-                  <p className="text-sm text-gray-500">Available 24/7</p>
+                  <h3 className="font-semibold text-gray-900 mb-1">Primary Contact</h3>
+                  <div className="mb-2">
+                    <div className="font-medium text-gray-700">Shiva Chaudhary</div>
+                    <a href="tel:+919899935435" className="text-blue-600 hover:text-blue-800">
+                      +91 98999 35435
+                    </a>
+                  </div>
+                  <div>
+                    <div className="font-medium text-gray-700">Vinay Chaudhary</div>
+                    <a href="tel:+919015700304" className="text-blue-600 hover:text-blue-800">
+                      +91 90157 00304
+                    </a>
+                  </div>
+                  <p className="text-sm text-gray-500 mt-2">Available 24/7</p>
                 </div>
               </div>
 
@@ -242,6 +254,7 @@ export default function ContactUs() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

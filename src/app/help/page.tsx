@@ -3,6 +3,8 @@
 import { Phone, Mail, MessageCircle, Clock, Search, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
+import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer';
 
 export default function HelpCenter() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -50,6 +52,7 @@ export default function HelpCenter() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Navigation />
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -81,19 +84,31 @@ export default function HelpCenter() {
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Get Support</h2>
             
             <div className="space-y-4">
-              <a
-                href="tel:+919015700304"
-                className="flex items-center p-4 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow"
-              >
-                <div className="bg-blue-100 p-3 rounded-lg mr-4">
-                  <Phone className="h-6 w-6 text-blue-600" />
+              <div className="bg-white rounded-lg shadow-md p-4">
+                <div className="flex items-start">
+                  <div className="bg-blue-100 p-3 rounded-lg mr-4">
+                    <Phone className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-900 mb-2">Call Us</h3>
+                    <div className="space-y-2">
+                      <div>
+                        <div className="font-medium text-gray-700">Shiva Chaudhary (Primary)</div>
+                        <a href="tel:+919899935435" className="text-blue-600 hover:text-blue-800">
+                          +91 98999 35435
+                        </a>
+                      </div>
+                      <div>
+                        <div className="font-medium text-gray-700">Vinay Chaudhary</div>
+                        <a href="tel:+919015700304" className="text-blue-600 hover:text-blue-800">
+                          +91 90157 00304
+                        </a>
+                      </div>
+                    </div>
+                    <p className="text-sm text-gray-500 mt-2">Available 24/7</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Call Us</h3>
-                  <p className="text-gray-600">+91 90157 00304</p>
-                  <p className="text-sm text-gray-500">Available 24/7</p>
-                </div>
-              </a>
+              </div>
 
               <a
                 href="mailto:vinaychaudhary101282@gmail.com"
@@ -183,6 +198,7 @@ export default function HelpCenter() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

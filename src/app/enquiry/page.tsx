@@ -110,8 +110,14 @@ export default function EnquiryPage() {
             <div className="bg-gradient-to-br from-blue-600 to-purple-600 text-white rounded-2xl p-6">
               <h3 className="text-lg font-semibold mb-4">Need Help?</h3>
               <div className="space-y-3">
+              <div>
+                  <div className="text-sm text-blue-100">Shiva Chaudhary</div>
+                  <a href="tel:+919899935435" className="text-lg font-semibold hover:text-blue-200">
+                    +91 98999 35435
+                  </a>
+                </div>
                 <div>
-                  <div className="text-sm text-blue-100">Call us directly</div>
+                  <div className="text-sm text-blue-100">Vinay Chaudhary</div>
                   <a href="tel:+919015700304" className="text-lg font-semibold hover:text-blue-200">
                     +91 90157 00304
                   </a>

@@ -2,7 +2,7 @@
 
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
-import PublicFareCalculator from '@/components/PublicFareCalculator';
+import SmartFareCalculator from '@/components/SmartFareCalculator';
 import { GoogleMapsProvider } from '@/contexts/GoogleMapsContext';
 import { usePackages } from '@/hooks/usePackages';
 import {
@@ -58,37 +58,46 @@ export default function Home() {
       <Navigation />
 
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-20 h-20 bg-blue-500 rounded-full"></div>
-          <div className="absolute top-40 right-20 w-16 h-16 bg-purple-500 rounded-full"></div>
-          <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-indigo-500 rounded-full"></div>
-        </div>
+      <section className="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden min-h-screen flex items-center">
+        {/* Background Image with Blur Effect */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: 'url(../../../homehero.jpg)',
+            filter: 'blur(2px)',
+            transform: 'scale(1.1)'
+          }}
+        ></div>
+        
+        {/* Overlay for better text readability */}
+        <div className="absolute inset-0 bg-black/40"></div>
+        
+        {/* Gradient overlay for additional styling */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/30 via-indigo-900/20 to-purple-900/30"></div>
 
-        <div className="max-w-7xl mx-auto relative">
+        <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center mb-16">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-6">
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 drop-shadow-lg">
               Your Dream Trip
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
+              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-purple-300">
                 Starts Here
               </span>
             </h1>
-            <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto">
+            <p className="text-xl md:text-2xl text-white/90 mb-8 max-w-4xl mx-auto drop-shadow-md">
               Discover amazing destinations with our smart travel platform.
               Get instant fare estimates, compare options, and book with confidence.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
               <a
                 href="#calculator"
-                className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg font-semibold text-lg text-center"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105 shadow-xl font-semibold text-lg text-center backdrop-blur-sm"
               >
                 <Zap className="h-5 w-5 inline mr-2" />
                 Calculate Fare Now
               </a>
               <Link
                 href="/enquiry"
-                className="border-2 border-blue-600 text-blue-600 px-8 py-4 rounded-xl hover:bg-blue-50 transition-all font-semibold text-lg text-center"
+                className="border-2 border-white/80 text-white bg-white/10 backdrop-blur-sm px-8 py-4 rounded-xl hover:bg-white/20 transition-all font-semibold text-lg text-center shadow-lg"
               >
                 <Globe className="h-5 w-5 inline mr-2" />
                 Book Direct
@@ -98,11 +107,11 @@ export default function Home() {
             {/* Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
               {stats.map((stat, index) => (
-                <div key={index} className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+                <div key={index} className="text-center bg-white/10 backdrop-blur-sm rounded-xl p-4 shadow-lg">
+                  <div className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-md">
                     {stat.number}
                   </div>
-                  <div className="text-gray-600 text-sm md:text-base">
+                  <div className="text-white/80 text-sm md:text-base">
                     {stat.label}
                   </div>
                 </div>
@@ -127,7 +136,7 @@ export default function Home() {
 
           <div className="max-w-4xl mx-auto">
             <GoogleMapsProvider>
-              <PublicFareCalculator />
+              <SmartFareCalculator />
             </GoogleMapsProvider>
           </div>
 
@@ -466,13 +475,27 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-semibold mb-3">Call Us</h3>
               <p className="text-blue-100 mb-4">Speak directly with our travel experts</p>
-              <a
-                href="tel:+919015700304"
-                className="text-2xl font-bold hover:text-blue-200 transition-colors"
-              >
-                +91 90157 00304
-              </a>
-              <p className="text-sm text-blue-200 mt-2">Available 24/7</p>
+              <div className="space-y-2">
+                <div>
+                  <div className="text-sm text-blue-200">Shiva Chaudhary (Primary)</div>
+                  <a
+                    href="tel:+919899935435"
+                    className="text-xl font-bold hover:text-blue-200 transition-colors block"
+                  >
+                    +91 98999 35435
+                  </a>
+                </div>
+                <div>
+                  <div className="text-sm text-blue-200">Vinay Chaudhary</div>
+                  <a
+                    href="tel:+919015700304"
+                    className="text-xl font-bold hover:text-blue-200 transition-colors block"
+                  >
+                    +91 90157 00304
+                  </a>
+                </div>
+              </div>
+              <p className="text-sm text-blue-200 mt-4">Available 24/7</p>
             </div>
 
             <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8">

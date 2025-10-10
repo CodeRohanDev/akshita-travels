@@ -1,6 +1,8 @@
 'use client';
 
 import { Users, Award, Phone, Mail, MapPin, Star, Shield, Clock } from 'lucide-react';
+import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer';
 
 export default function OurTeam() {
   const leadership = [
@@ -76,6 +78,7 @@ export default function OurTeam() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Navigation />
       {/* Header */}
       <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -259,14 +262,26 @@ export default function OurTeam() {
             </p>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-8 justify-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
             <a
-              href="tel:+919015700304"
+              href="tel:+919899935435"
               className="flex items-center justify-center bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
             >
               <Phone className="h-6 w-6 text-blue-600 mr-3" />
               <div>
-                <div className="font-semibold text-gray-900">Call Us</div>
+                <div className="font-semibold text-gray-900">Shiva Chaudhary</div>
+                <div className="text-gray-600">+91 98999 35435</div>
+                <div className="text-sm text-blue-600">(Primary)</div>
+              </div>
+            </a>
+
+            <a
+              href="tel:+919015700304"
+              className="flex items-center justify-center bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
+            >
+              <Phone className="h-6 w-6 text-green-600 mr-3" />
+              <div>
+                <div className="font-semibold text-gray-900">Vinay Chaudhary</div>
                 <div className="text-gray-600">+91 90157 00304</div>
               </div>
             </a>
@@ -284,6 +299,7 @@ export default function OurTeam() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

@@ -1,21 +1,37 @@
 export interface VehiclePricing {
-  baseFare: number;
+  hourlyRate: { day: number; night: number };
   perKmRate: number;
   dailyRate?: number;
+  timeKmPackages: Array<{
+    hours: number;
+    kilometers: number;
+    dayRate: number;
+    nightRate: number;
+    extraKmRate: number;
+  }>;
   capacity: string;
   description: string;
 }
 
 export interface PricingBreakdown {
-  baseFare: number;
+  hourlyCharge?: number;
+  packageCharge?: number;
   distanceCharge: number;
   dailyCharge?: number;
   kmCharge?: number;
+  extraKmCharge?: number;
   discount?: number;
   discountPercentage?: number;
   totalBeforeTax: number;
   tax: number;
   finalAmount: number;
+  extraInfo?: {
+    isPackage?: boolean;
+    packageHours?: number;
+    packageKm?: number;
+    extraKmRate?: number;
+    isNightTime?: boolean;
+  };
 }
 
 export interface PricingResult {
@@ -38,47 +54,49 @@ import { db } from './firebase';
 
 export class PricingService {
   private static vehiclePricing: Record<string, VehiclePricing> = {
-    'Hatchback': {
-      baseFare: 200,
-      perKmRate: 8,
-      dailyRate: 1800,
-      capacity: '4 seats',
-      description: 'Economy option for city trips'
-    },
-    'Sedan': {
-      baseFare: 300,
-      perKmRate: 10,
+    'sedan': {
+      hourlyRate: { day: 150, night: 200 },
+      perKmRate: 12,
       dailyRate: 2500,
+      timeKmPackages: [
+        { hours: 4, kilometers: 40, dayRate: 600, nightRate: 800, extraKmRate: 15 },
+        { hours: 8, kilometers: 80, dayRate: 1200, nightRate: 1600, extraKmRate: 15 }
+      ],
       capacity: '4-5 seats',
       description: 'Comfortable for long journeys'
     },
-    'SUV': {
-      baseFare: 500,
+    'suv': {
+      hourlyRate: { day: 200, night: 250 },
       perKmRate: 15,
-      dailyRate: 4000,
+      dailyRate: 3500,
+      timeKmPackages: [
+        { hours: 4, kilometers: 40, dayRate: 800, nightRate: 1000, extraKmRate: 18 },
+        { hours: 8, kilometers: 80, dayRate: 1600, nightRate: 2000, extraKmRate: 18 }
+      ],
       capacity: '6-7 seats',
       description: 'Premium comfort for groups'
     },
-    'Tempo Traveller': {
-      baseFare: 800,
+    'suv_premium': {
+      hourlyRate: { day: 300, night: 400 },
       perKmRate: 20,
-      dailyRate: 6000,
-      capacity: '12-15 seats',
-      description: 'Perfect for large groups'
-    },
-    'Luxury Sedan': {
-      baseFare: 800,
-      perKmRate: 25,
-      dailyRate: 8000,
-      capacity: '4-5 seats',
+      dailyRate: 5000,
+      timeKmPackages: [
+        { hours: 4, kilometers: 40, dayRate: 1200, nightRate: 1600, extraKmRate: 25 },
+        { hours: 8, kilometers: 80, dayRate: 2400, nightRate: 3200, extraKmRate: 25 }
+      ],
+      capacity: '6-7 seats',
       description: 'Premium luxury experience'
     },
-    'Bus': {
-      baseFare: 1200,
-      perKmRate: 30,
-      dailyRate: 10000,
-      capacity: '25-35 seats',
-      description: 'Large group transportation'
+    'tempo_traveller': {
+      hourlyRate: { day: 400, night: 500 },
+      perKmRate: 25,
+      dailyRate: 7000,
+      timeKmPackages: [
+        { hours: 4, kilometers: 40, dayRate: 1600, nightRate: 2000, extraKmRate: 30 },
+        { hours: 8, kilometers: 80, dayRate: 3200, nightRate: 4000, extraKmRate: 30 }
+      ],
+      capacity: '12-15 seats',
+      description: 'Perfect for large groups'
     }
   };
 
@@ -89,12 +107,13 @@ export class PricingService {
       const response = await fetch('/api/vehicles');
       if (response.ok) {
         const data = await response.json();
-        const vehicle = data.vehicles?.find((v: any) => v.name === vehicleType);
+        const vehicle = data.vehicles?.find((v: any) => v.type === vehicleType);
         if (vehicle) {
           return {
-            baseFare: vehicle.baseFare,
-            perKmRate: vehicle.perKmRate,
-            dailyRate: vehicle.dailyRate,
+            hourlyRate: vehicle.pricing.hourlyRate,
+            perKmRate: vehicle.pricing.perKmRate,
+            dailyRate: vehicle.pricing.dailyRate,
+            timeKmPackages: vehicle.pricing.timeKmPackages || [],
             capacity: vehicle.capacity,
             description: vehicle.description
           };
@@ -109,7 +128,7 @@ export class PricingService {
       const vehiclesRef = collection(db, 'vehicles');
       const q = query(
         vehiclesRef, 
-        where('name', '==', vehicleType),
+        where('type', '==', vehicleType),
         where('isActive', '==', true)
       );
       const querySnapshot = await getDocs(q);
@@ -117,9 +136,10 @@ export class PricingService {
       if (!querySnapshot.empty) {
         const vehicleData = querySnapshot.docs[0].data();
         return {
-          baseFare: vehicleData.baseFare,
-          perKmRate: vehicleData.perKmRate,
-          dailyRate: vehicleData.dailyRate,
+          hourlyRate: vehicleData.pricing.hourlyRate,
+          perKmRate: vehicleData.pricing.perKmRate,
+          dailyRate: vehicleData.pricing.dailyRate,
+          timeKmPackages: vehicleData.pricing.timeKmPackages || [],
           capacity: vehicleData.capacity,
           description: vehicleData.description
         };
@@ -145,7 +165,7 @@ export class PricingService {
       if (response.ok) {
         const data = await response.json();
         if (data.vehicles && data.vehicles.length > 0) {
-          return data.vehicles.map((vehicle: any) => vehicle.name);
+          return data.vehicles.map((vehicle: any) => vehicle.type);
         }
       }
     } catch (error) {
@@ -159,7 +179,7 @@ export class PricingService {
       const querySnapshot = await getDocs(q);
       
       if (!querySnapshot.empty) {
-        return querySnapshot.docs.map(doc => doc.data().name);
+        return querySnapshot.docs.map(doc => doc.data().type);
       }
     } catch (error) {
       console.warn('Failed to fetch vehicles from database:', error);
@@ -177,9 +197,7 @@ export class PricingService {
   static async calculateTripPricing(
     distance: number,
     vehicleType: string,
-    baseFare?: number,
     perKmRate?: number,
-    baseFareApplicable: boolean = true,
     isRoundTrip: boolean = false
   ): Promise<PricingResult> {
     const vehiclePricing = await this.getVehiclePricing(vehicleType);
@@ -187,48 +205,19 @@ export class PricingService {
       throw new Error(`Vehicle type ${vehicleType} not found`);
     }
 
-    const actualBaseFare = baseFare ?? vehiclePricing.baseFare;
     const actualPerKmRate = perKmRate ?? vehiclePricing.perKmRate;
 
     // Calculate distance charges
     const tripDistance = isRoundTrip ? distance * 2 : distance;
     const distanceCharge = tripDistance * actualPerKmRate;
 
-    // Apply base fare if applicable
-    const baseAmount = baseFareApplicable ? actualBaseFare : 0;
-
-    // Calculate subtotal
-    let subtotal = baseAmount + distanceCharge;
-
-    // Apply discounts
-    let discount = 0;
-    let discountPercentage = 0;
-
-    // Long distance discount (300km+)
-    if (tripDistance >= 300) {
-      discountPercentage = 10;
-      discount = subtotal * 0.1;
-    }
-
-    // Round trip discount (additional 5% if not already discounted)
-    if (isRoundTrip && discountPercentage === 0) {
-      discountPercentage = 5;
-      discount = subtotal * 0.05;
-    }
-
-    const totalBeforeTax = subtotal - discount;
-    
-    // Get tax settings and calculate tax
-    const taxCalculation = await this.calculateTaxFromSettings(totalBeforeTax);
-    const finalAmount = totalBeforeTax + taxCalculation.taxAmount;
+    // Final amount is just the distance charge (no tax, no discount)
+    const finalAmount = distanceCharge;
 
     const breakdown: PricingBreakdown = {
-      baseFare: baseAmount,
       distanceCharge,
-      discount: discount > 0 ? discount : undefined,
-      discountPercentage: discountPercentage > 0 ? discountPercentage : undefined,
-      totalBeforeTax,
-      tax: taxCalculation.taxAmount,
+      totalBeforeTax: finalAmount,
+      tax: 0,
       finalAmount
     };
 
@@ -240,13 +229,79 @@ export class PricingService {
     };
   }
 
+  // Hourly rental with KM limit pricing
+  static async calculateTimeKmPackagePricing(
+    hours: number,
+    kilometers: number,
+    vehicleType: string,
+    isNightTime: boolean = false
+  ): Promise<PricingResult> {
+    const vehiclePricing = await this.getVehiclePricing(vehicleType);
+    if (!vehiclePricing) {
+      throw new Error(`Vehicle type ${vehicleType} not found`);
+    }
+
+    // Find the best matching package
+    let bestPackage = null;
+    let packageCharge = 0;
+    let extraKmCharge = 0;
+    let extraKmRate = 0;
+
+    for (const pkg of vehiclePricing.timeKmPackages) {
+      if (hours <= pkg.hours && kilometers <= pkg.kilometers) {
+        bestPackage = pkg;
+        packageCharge = isNightTime ? pkg.nightRate : pkg.dayRate;
+        extraKmRate = pkg.extraKmRate;
+        break;
+      }
+    }
+
+    // If no package fits, use hourly + per km rates
+    if (!bestPackage) {
+      const hourlyRate = isNightTime ? vehiclePricing.hourlyRate.night : vehiclePricing.hourlyRate.day;
+      packageCharge = hours * hourlyRate;
+      extraKmCharge = kilometers * vehiclePricing.perKmRate;
+      extraKmRate = vehiclePricing.perKmRate;
+    } else {
+      // If package found but km exceeds limit, add extra km charges
+      if (kilometers > bestPackage.kilometers) {
+        extraKmCharge = (kilometers - bestPackage.kilometers) * bestPackage.extraKmRate;
+      }
+    }
+
+    // Final amount is just the total charges (no tax, no discount)
+    const finalAmount = packageCharge + extraKmCharge;
+
+    const breakdown: PricingBreakdown = {
+      packageCharge: bestPackage ? packageCharge : undefined,
+      hourlyCharge: !bestPackage ? packageCharge : undefined,
+      distanceCharge: !bestPackage ? extraKmCharge : 0,
+      extraKmCharge: bestPackage && extraKmCharge > 0 ? extraKmCharge : undefined,
+      totalBeforeTax: finalAmount,
+      tax: 0,
+      finalAmount,
+      // Add extra info for display
+      extraInfo: {
+        isPackage: !!bestPackage,
+        packageHours: bestPackage?.hours,
+        packageKm: bestPackage?.kilometers,
+        extraKmRate: extraKmRate,
+        isNightTime: isNightTime
+      }
+    };
+
+    return {
+      calculatedAmount: Math.round(finalAmount),
+      breakdown,
+      vehicleType,
+      confidence: 'high'
+    };
+  }
+
   static async calculateRentalPricing(
     days: number,
     vehicleType: string,
     dailyRate?: number,
-    baseFare?: number,
-    perKmRate?: number,
-    baseFareApplicable: boolean = true,
     expectedKm: number = 0
   ): Promise<PricingResult> {
     const vehiclePricing = await this.getVehiclePricing(vehicleType);
@@ -255,48 +310,22 @@ export class PricingService {
     }
 
     const actualDailyRate = dailyRate ?? vehiclePricing.dailyRate ?? vehiclePricing.perKmRate * 100;
-    const actualBaseFare = baseFare ?? vehiclePricing.baseFare;
-    const actualPerKmRate = perKmRate ?? vehiclePricing.perKmRate;
 
     // Calculate daily charges
     const dailyCharge = actualDailyRate * days;
 
-    // Apply base fare if applicable
-    const baseAmount = baseFareApplicable ? actualBaseFare : 0;
-
     // Calculate KM charges if expected KM is provided
-    const kmCharge = expectedKm > 0 ? expectedKm * actualPerKmRate : 0;
+    const kmCharge = expectedKm > 0 ? expectedKm * vehiclePricing.perKmRate : 0;
 
-    // Calculate subtotal
-    let subtotal = baseAmount + dailyCharge + kmCharge;
-
-    // Apply discounts for longer rentals
-    let discount = 0;
-    let discountPercentage = 0;
-
-    if (days >= 7) {
-      discountPercentage = 15; // 15% discount for weekly rentals
-      discount = subtotal * 0.15;
-    } else if (days >= 3) {
-      discountPercentage = 8; // 8% discount for 3+ day rentals
-      discount = subtotal * 0.08;
-    }
-
-    const totalBeforeTax = subtotal - discount;
-    
-    // Get tax settings and calculate tax
-    const taxCalculation = await this.calculateTaxFromSettings(totalBeforeTax);
-    const finalAmount = totalBeforeTax + taxCalculation.taxAmount;
+    // Final amount is just the total charges (no tax, no discount)
+    const finalAmount = dailyCharge + kmCharge;
 
     const breakdown: PricingBreakdown = {
-      baseFare: baseAmount,
       dailyCharge,
       kmCharge: kmCharge > 0 ? kmCharge : undefined,
       distanceCharge: 0,
-      discount: discount > 0 ? discount : undefined,
-      discountPercentage: discountPercentage > 0 ? discountPercentage : undefined,
-      totalBeforeTax,
-      tax: taxCalculation.taxAmount,
+      totalBeforeTax: finalAmount,
+      tax: 0,
       finalAmount
     };
 
@@ -319,17 +348,13 @@ export class PricingService {
 
   static getVehicleIcon(vehicleType: string): string {
     switch (vehicleType) {
-      case 'Hatchback':
-        return '🚗';
-      case 'Sedan':
+      case 'sedan':
         return '🚙';
-      case 'SUV':
+      case 'suv':
         return '🚐';
-      case 'Tempo Traveller':
-        return '🚌';
-      case 'Luxury Sedan':
+      case 'suv_premium':
         return '🏎️';
-      case 'Bus':
+      case 'tempo_traveller':
         return '🚌';
       default:
         return '🚗';

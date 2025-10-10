@@ -8,26 +8,36 @@ export async function GET() {
       const defaultVehicles = [
         {
           id: 'sedan-1',
-          name: 'Sedan',
           type: 'sedan',
-          baseFare: 500,
-          perKmRate: 12,
-          dailyRate: 2500,
-          capacity: 4,
+          capacity: '4-5 seats',
           description: 'Comfortable sedan for city travel',
           features: ['AC', 'Music System', 'GPS'],
+          pricing: {
+            hourlyRate: { day: 150, night: 200 },
+            perKmRate: 12,
+            timeKmPackages: [
+              { hours: 4, kilometers: 40, dayRate: 600, nightRate: 800, extraKmRate: 15 },
+              { hours: 8, kilometers: 80, dayRate: 1200, nightRate: 1600, extraKmRate: 15 }
+            ],
+            dailyRate: 2500
+          },
           imageUrl: '/images/sedan.jpg'
         },
         {
           id: 'suv-1',
-          name: 'SUV',
           type: 'suv',
-          baseFare: 800,
-          perKmRate: 18,
-          dailyRate: 4000,
-          capacity: 7,
+          capacity: '6-7 seats',
           description: 'Spacious SUV for family trips',
           features: ['AC', 'Music System', 'GPS', 'Extra Space'],
+          pricing: {
+            hourlyRate: { day: 200, night: 250 },
+            perKmRate: 15,
+            timeKmPackages: [
+              { hours: 4, kilometers: 40, dayRate: 800, nightRate: 1000, extraKmRate: 18 },
+              { hours: 8, kilometers: 80, dayRate: 1600, nightRate: 2000, extraKmRate: 18 }
+            ],
+            dailyRate: 3500
+          },
           imageUrl: '/images/suv.jpg'
         }
       ];
@@ -43,20 +53,17 @@ export async function GET() {
     const q = query(
       vehiclesRef, 
       where('isActive', '==', true),
-      orderBy('name')
+      orderBy('type')
     );
     const querySnapshot = await getDocs(q);
     
     const vehicles = querySnapshot.docs.map(doc => ({
       id: doc.id,
-      name: doc.data().name,
       type: doc.data().type,
-      baseFare: doc.data().baseFare,
-      perKmRate: doc.data().perKmRate,
-      dailyRate: doc.data().dailyRate,
       capacity: doc.data().capacity,
       description: doc.data().description,
       features: doc.data().features || [],
+      pricing: doc.data().pricing,
       imageUrl: doc.data().imageUrl
     }));
 

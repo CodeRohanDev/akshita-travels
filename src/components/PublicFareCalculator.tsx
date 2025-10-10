@@ -5,6 +5,7 @@ import { Calculator, MapPin, Calendar, Car, ArrowRight, Zap, IndianRupee, Clock,
 import { Location, DistanceResult } from '@/types/location';
 import { DistanceService } from '@/lib/distanceService';
 import { PricingService, PricingResult } from '@/lib/pricingService';
+import { FareEnquiryService } from '@/lib/fareEnquiryService';
 import LocationPicker from './LocationPicker';
 
 interface FareEstimate {
@@ -22,6 +23,7 @@ export default function PublicFareCalculator() {
   const [travelDate, setTravelDate] = useState('');
   const [returnDate, setReturnDate] = useState('');
   const [rentalDays, setRentalDays] = useState(1);
+  const [mobileNumber, setMobileNumber] = useState('');
   const [isCalculating, setIsCalculating] = useState(false);
   const [fareEstimates, setFareEstimates] = useState<FareEstimate[]>([]);
   const [showResults, setShowResults] = useState(false);
@@ -59,7 +61,7 @@ export default function PublicFareCalculator() {
     try {
       // Get all vehicle types
       const vehicleTypes = await PricingService.getAllVehicleTypes();
-      
+
       // Check if no vehicles are available
       if (vehicleTypes.length === 0) {
         setFareEstimates([]);
@@ -79,9 +81,6 @@ export default function PublicFareCalculator() {
               rentalDays,
               vehicleType,
               undefined, // Use default daily rate
-              undefined, // Use default base fare
-              undefined, // Use default per km rate
-              true, // Apply base fare
               0 // No expected KM for public calculator
             );
           } else {
@@ -89,9 +88,7 @@ export default function PublicFareCalculator() {
             pricingResult = await PricingService.calculateTripPricing(
               tripDistance,
               vehicleType,
-              undefined, // Use default base fare
               undefined, // Use default per km rate
-              true, // Apply base fare
               tripType === 'roundtrip'
             );
           }
@@ -113,6 +110,31 @@ export default function PublicFareCalculator() {
       estimates.sort((a, b) => a.estimatedFare - b.estimatedFare);
 
       setFareEstimates(estimates);
+
+      // Save fare enquiry to Firebase (non-blocking)
+      FareEnquiryService.saveFareEnquiry({
+        mobileNumber,
+        tripType,
+        fromLocation: { ...fromLocation, address: fromLocation.address || '' },
+        toLocation: tripType !== 'rental' ? { ...toLocation, address: toLocation.address || '' } : undefined,
+        travelDate,
+        returnDate: tripType === 'roundtrip' ? returnDate : undefined,
+        rentalDays: tripType === 'rental' ? rentalDays : undefined,
+        estimatedDistance: distance?.distance,
+        fareEstimates: estimates.map(est => ({
+          vehicleType: est.vehicleType,
+          estimatedFare: est.estimatedFare,
+          confidence: est.confidence
+        })),
+        source: 'smart_calculator',
+        status: 'enquiry'
+      }).then((result) => {
+        if (result !== 'save-failed' && result !== 'firebase-not-initialized') {
+          console.log('✅ Fare enquiry saved successfully:', result);
+        }
+      }).catch((error) => {
+        console.warn('⚠️ Failed to save fare enquiry (non-blocking):', error);
+      });
     } catch (error) {
       console.error('Error calculating fares:', error);
       setFareEstimates([]);
@@ -154,11 +176,10 @@ export default function PublicFareCalculator() {
               <button
                 key={type.id}
                 onClick={() => setTripType(type.id as any)}
-                className={`p-4 border-2 rounded-xl text-left transition-all ${
-                  tripType === type.id
-                    ? 'border-blue-500 bg-blue-50 shadow-md'
-                    : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
-                }`}
+                className={`p-4 border-2 rounded-xl text-left transition-all ${tripType === type.id
+                  ? 'border-blue-500 bg-blue-50 shadow-md'
+                  : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
+                  }`}
               >
                 <div className="text-2xl mb-2">{type.icon}</div>
                 <div className="font-semibold text-gray-900">{type.name}</div>
@@ -177,7 +198,7 @@ export default function PublicFareCalculator() {
             placeholder="Search pickup location"
             required
           />
-          
+
           {tripType !== 'rental' && (
             <LocationPicker
               label="To Location"
@@ -266,7 +287,7 @@ export default function PublicFareCalculator() {
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
-          
+
           {tripType === 'roundtrip' && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -304,10 +325,28 @@ export default function PublicFareCalculator() {
           )}
         </div>
 
+        {/* Mobile Number - Mandatory */}
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <label className="block text-sm font-medium text-red-700 mb-2">
+            📱 Mobile Number *
+          </label>
+          <input
+            type="tel"
+            value={mobileNumber}
+            onChange={(e) => setMobileNumber(e.target.value)}
+            placeholder="Enter your mobile number"
+            className="w-full px-4 py-3 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 text-gray-900 bg-white"
+            required
+            pattern="[0-9]{10}"
+            maxLength={10}
+          />
+          <p className="text-xs text-red-600 mt-1">Required to get fare estimates and booking updates</p>
+        </div>
+
         {/* Calculate Button */}
         <button
           onClick={calculateFares}
-          disabled={isCalculating || !fromLocation.name || (tripType !== 'rental' && !toLocation.name)}
+          disabled={isCalculating || !fromLocation.name || !mobileNumber || mobileNumber.length !== 10 || (tripType !== 'rental' && !toLocation.name)}
           className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 px-6 rounded-xl font-semibold text-lg hover:from-blue-700 hover:to-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
         >
           {isCalculating ? (
@@ -332,8 +371,8 @@ export default function PublicFareCalculator() {
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold text-gray-900">💰 Estimated Fares</h3>
                   <div className="text-sm text-gray-600">
-                    {tripType === 'rental' ? `${rentalDays} day${rentalDays > 1 ? 's' : ''} rental` : 
-                     tripType === 'roundtrip' ? 'Round trip' : 'One way'} • {fromLocation.name} 
+                    {tripType === 'rental' ? `${rentalDays} day${rentalDays > 1 ? 's' : ''} rental` :
+                      tripType === 'roundtrip' ? 'Round trip' : 'One way'} • {fromLocation.name}
                     {tripType !== 'rental' && ` → ${toLocation.name}`}
                     {distance && ` • ${distance.distance} km`}
                   </div>
@@ -343,9 +382,8 @@ export default function PublicFareCalculator() {
                   {fareEstimates.map((estimate, index) => (
                     <div
                       key={estimate.vehicleType}
-                      className={`border-2 rounded-xl p-4 transition-all hover:shadow-lg ${
-                        index === 0 ? 'border-green-400 bg-green-50' : 'border-gray-200 hover:border-blue-300'
-                      }`}
+                      className={`border-2 rounded-xl p-4 transition-all hover:shadow-lg ${index === 0 ? 'border-green-400 bg-green-50' : 'border-gray-200 hover:border-blue-300'
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center">
@@ -367,26 +405,20 @@ export default function PublicFareCalculator() {
                           {formatCurrency(estimate.estimatedFare)}
                         </div>
                         <div className="text-right">
-                          <div className={`text-xs px-2 py-1 rounded-full ${
-                            estimate.confidence === 'high' ? 'bg-green-100 text-green-800' :
+                          <div className={`text-xs px-2 py-1 rounded-full ${estimate.confidence === 'high' ? 'bg-green-100 text-green-800' :
                             estimate.confidence === 'medium' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-red-100 text-red-800'
-                          }`}>
+                              'bg-red-100 text-red-800'
+                            }`}>
                             {estimate.confidence} confidence
                           </div>
                         </div>
                       </div>
 
                       <div className="mt-3 text-xs text-gray-600">
-                        {estimate.breakdown?.discount && estimate.breakdown.discountPercentage && (
-                          <div className="text-green-600 mb-1">
-                            💰 {estimate.breakdown.discountPercentage}% discount applied!
-                          </div>
-                        )}
-                        Includes all taxes • No hidden charges
+                        Simple transparent pricing • No hidden charges
                       </div>
 
-                      <a 
+                      <a
                         href={`/enquiry?tripType=${tripType}&vehicleType=${encodeURIComponent(estimate.vehicleType)}&from=${encodeURIComponent(fromLocation.name)}&to=${encodeURIComponent(toLocation?.name || '')}&date=${travelDate}&days=${rentalDays}`}
                         className="w-full mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors block text-center"
                       >
@@ -403,9 +435,10 @@ export default function PublicFareCalculator() {
                       <strong>🚀 Smart Pricing Features:</strong>
                       <ul className="mt-2 ml-4 list-disc text-xs">
                         <li>Real-time distance calculation with Google Maps API</li>
-                        <li>Automatic discounts for long trips (300km+) and rentals (3+ days)</li>
                         <li>Transparent pricing with detailed breakdown</li>
-                        <li>Service tax (5%) and final amount included</li>
+                        <li>No base fare - pay only for time and distance</li>
+                        <li>No hidden charges or additional fees</li>
+                        <li>Simple distance-based pricing</li>
                         <li>GPS-based location selection for accuracy</li>
                         <li>Traffic-aware travel time estimation</li>
                         <li>24/7 customer support and trip assistance</li>
@@ -439,7 +472,7 @@ export default function PublicFareCalculator() {
                   </div>
                 </div>
                 <div className="mt-6 space-y-3">
-                  <button 
+                  <button
                     onClick={calculateFares}
                     className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
                   >

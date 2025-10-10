@@ -1,10 +1,13 @@
 'use client';
 
 import { Shield, Eye, Lock, Database, UserCheck, AlertCircle } from 'lucide-react';
+import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer';
 
 export default function PrivacyPolicy() {
   return (
     <div className="min-h-screen bg-gray-50">
+      <Navigation />
       {/* Header */}
       <div className="bg-gradient-to-r from-green-600 to-teal-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -287,6 +290,7 @@ export default function PrivacyPolicy() {
           </p>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

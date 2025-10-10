@@ -58,9 +58,21 @@ export default function Footer() {
             
             {/* Contact Info */}
             <div className="space-y-3">
-              <div className="flex items-center text-gray-400">
-                <Phone className="h-4 w-4 mr-3 flex-shrink-0" />
-                <span>+91 90157 00304</span>
+              <div className="space-y-2">
+                <div className="flex items-center text-gray-400">
+                  <Phone className="h-4 w-4 mr-3 flex-shrink-0" />
+                  <div>
+                    <div className="font-medium text-gray-300">Shiva Chaudhary (Primary)</div>
+                    <div>+91 98999 35435</div>
+                  </div>
+                </div>
+                <div className="flex items-center text-gray-400">
+                  <Phone className="h-4 w-4 mr-3 flex-shrink-0 opacity-0" />
+                  <div>
+                    <div className="font-medium text-gray-300">Vinay Chaudhary</div>
+                    <div>+91 90157 00304</div>
+                  </div>
+                </div>
               </div>
               <div className="flex items-center text-gray-400">
                 <Mail className="h-4 w-4 mr-3 flex-shrink-0" />
@@ -148,7 +160,7 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="text-gray-400 text-sm mb-4 md:mb-0">
-              © {currentYear} TravelCo. All rights reserved.
+              © {currentYear} Akshita Travels. All rights reserved.
             </div>
             <div className="flex space-x-6 text-sm">
               <Link href="/terms" className="text-gray-400 hover:text-white transition-colors">
